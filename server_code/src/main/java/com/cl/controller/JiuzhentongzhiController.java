@@ -7,6 +7,8 @@ import java.util.*;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
+import com.cl.common.constant.NoticeConstant;
+import com.cl.service.NoticeSendService;
 import com.cl.utils.ValidatorUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -191,10 +193,45 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
-	
+    
 
+    @Autowired
+    private NoticeSendService noticeSendService;
 
+    /**
+     * 查看失败的通知记录
+     */
+    @RequestMapping("/failed")
+    public R listFailedNotice() {
+        return R.ok().put("data", noticeSendService.listNoticeByStatus(NoticeConstant.SEND_STATUS_FAILED));
+    }
 
+    /**
+     * 重试发送失败通知
+     */
+    @RequestMapping("/retry")
+    public R retryNotice(@RequestBody Long recordId) {
+        boolean result = noticeSendService.retryFailedNotice(recordId);
+        if (result) {
+            return R.ok("通知重试发送成功");
+        } else {
+            return R.error("通知重试发送失败");
+        }
+    }
+
+    /**
+     * 查看所有通知记录
+     */
+    @RequestMapping("/notice")
+    public R listAllNotice(@RequestBody String status) {
+        List<JiuzhentongzhiEntity> list;
+        if (status == null || status.isEmpty()) {
+            list = noticeSendService.selectList(null);
+        } else {
+            list = noticeSendService.listNoticeByStatus(status);
+        }
+        return R.ok("成功重试" + list.size() + "个通知").put("successCount", list.size());
+    }
 
 
 
