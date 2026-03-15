@@ -3,11 +3,16 @@ package com.cl.controller;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
+import java.time.LocalDateTime;
 import java.util.*;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
+import com.cl.common.constant.NoticeConstant;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.mapper.JiuzhentongzhiMapper;
 import com.cl.utils.ValidatorUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +33,7 @@ import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.NoticeSendService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -44,13 +50,16 @@ import com.cl.utils.CommonUtil;
  */
 @RestController
 @RequestMapping("/yishengyuyue")
+@Slf4j
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
 
+    @Autowired
+    private NoticeSendService noticeSendService;
 
-
-
+    @Autowired
+    private JiuzhentongzhiMapper jiuzhentongzhiMapper;
 
 
 
@@ -149,6 +158,9 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+
+         // 3. 立即发送提醒
+        sendAppointmentNotice(yishengyuyue);
         return R.ok();
     }
     
@@ -160,10 +172,52 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+
+        // 3. 立即发送提醒
+        sendAppointmentNotice(yishengyuyue);
+
         return R.ok();
     }
 
+    private R sendAppointmentNotice(YishengyuyueEntity yishengyuyue){
+        JiuzhentongzhiEntity notice = new JiuzhentongzhiEntity();
+        Date date = new Date();
+        notice.setAddtime(date);
+        notice.setTongzhibianhao(yishengyuyue.getYuyuebianhao());
+        notice.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        notice.setDianhua(yishengyuyue.getDianhua());
+        notice.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        notice.setShouji(yishengyuyue.getShouji());
+        notice.setZhanghao(yishengyuyue.getZhanghao());
+        notice.setTongzhibeizhu(yishengyuyue.getYuyuebeizhu());
+        // 初始化通知状态
+        notice.setNoticeStatus(NoticeConstant.SEND_STATUS_PENDING);
+        notice.setRetryCount(0);
+        notice.setLastSendTime(null);
+        notice.setFailReason(null);
+        boolean sendResult = noticeSendService.sendAppointmentNotice(notice);
+        try {
+            if (!sendResult) {
+                log.error("预约{}通知发送失败，就诊编号：{}", yishengyuyue.getYuyuebianhao());
+                // 更新通知状态为失败
+                notice.setNoticeStatus(NoticeConstant.SEND_STATUS_FAILED);
+                notice.setRetryCount(1);
+                notice.setLastSendTime(date);
+                notice.setFailReason("首次发送失败");
+                jiuzhentongzhiMapper.updateById(notice);
+                return R.error("通知重试发送失败");
+            }
 
+            // 4. 更新通知状态为成功
+            notice.setNoticeStatus(NoticeConstant.SEND_STATUS_SUCCESS);
+            notice.setLastSendTime(date);
+            jiuzhentongzhiMapper.updateById(notice);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("预约成功处理异常", e);
+            throw new RuntimeException("预约成功处理失败", e);
+        }
+    }
 
     /**
      * 修改

@@ -13,6 +13,10 @@
         <result property="zhanghao" column="zhanghao"/>
         <result property="shouji" column="shouji"/>
         <result property="tongzhibeizhu" column="tongzhibeizhu"/>
+        <result column="notice_status" property="noticeStatus"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="last_send_time" property="lastSendTime"/>
+        <result column="fail_reason" property="failReason"/>
     </resultMap>
 
     <select id="selectListView"

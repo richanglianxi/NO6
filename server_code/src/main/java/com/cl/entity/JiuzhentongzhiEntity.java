@@ -103,6 +103,37 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 通知状态
+	 */
+		
+	 private String noticeStatus;
+	
+	/**
+	 * 重试次数
+	 */
+	
+    private Integer retryCount;
+	
+	/**
+	 * 最后发送时间
+	 */
+
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat 
+    private Date lastSendTime;
+	
+	/**
+	 * 失败原因
+	 */
+	
+    private String failReason;
+
+	/**
+	 * 通知类型
+	 */
+
+	private String noticeType;
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +247,67 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+
+	/**
+	 * 设置：通知状态
+	 */
+	public void setNoticeStatus(String noticeStatus) {
+		this.noticeStatus = noticeStatus;
+	}
+	/**
+	 * 获取：通知状态
+	 */
+	public String getNoticeStatus() {
+		return noticeStatus;
+	}
+	/**
+	 * 设置：重试次数
+	 */
+	public void setRetryCount(Integer retryCount) {
+		this.retryCount = retryCount;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getRetryCount() {
+		return retryCount;
+	}
+	/**
+	 * 设置：最后发送时间
+	 */
+	public void setLastSendTime(Date lastSendTime) {
+		this.lastSendTime = lastSendTime;
+	}
+	/**
+	 * 获取：最后发送时间
+	 */
+	public Date getLastSendTime() {
+		return lastSendTime;
+	}
+	/**
+	 * 设置：失败原因
+	 */
+	public void setFailReason(String failReason) {
+		this.failReason = failReason;
+	}
+	/**
+	 * 获取：失败原因
+	 */
+	public String getFailReason() {
+		return failReason;
+	}
+	/**
+	 * 设置：通知类型
+	 */
+	public void setNoticeType(String noticeType) {
+		this.noticeType = noticeType;
+	}
+	/**
+	 * 获取：通知类型
+	 */
+	public String getNoticeType() {
+		return noticeType;
 	}
 
 }

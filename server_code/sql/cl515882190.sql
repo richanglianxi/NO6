@@ -255,6 +255,11 @@ CREATE TABLE `jiuzhentongzhi` (
   `zhanghao` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '账号',
   `shouji` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '手机',
   `tongzhibeizhu` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '通知备注',
+  `noticeStatus` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '通知状态',
+  `retryCount` int(11) NULL DEFAULT 0 COMMENT '重试次数',
+  `lastSendTime` datetime(0) NULL DEFAULT NULL COMMENT '最后发送时间',
+  `failReason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '失败原因',
+  `noticeType` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '通知类型',
   PRIMARY KEY (`id`),
   UNIQUE KEY `tongzhibianhao` (`tongzhibianhao`)
 ) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='就诊通知';
